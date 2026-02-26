@@ -1,0 +1,24 @@
+# --- Database (never commit) ---
+srv/database/
+
+# --- Ignore all WordPress ---
+.srv/wordpress/*
+
+# Allow wp-content
+!.srv/wordpress/wp-content/
+
+# Ignore everything inside wp-content
+.srv/wordpress/wp-content/*
+
+# Allow themes folder
+!.srv/wordpress/wp-content/themes/
+
+# Ignore all themes
+.srv/wordpress/wp-content/themes/*
+
+# Allow ONLY your theme
+!.srv/wordpress/wp-content/themes/gamethemes/
+
+# Optional: OS & junk
+.DS_Store
+Thumbs.db

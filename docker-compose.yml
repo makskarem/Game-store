@@ -1,0 +1,60 @@
+version: '3.9'
+
+services:
+
+    # Контейнер базы данных MySQL
+    mysql:
+        image: mysql:8.0 # Используем последний образ MySQL
+        restart: always # Автоматически перезапускается при падении или перезагрузке Docker
+
+        environment:
+            MYSQL_ROOT_PASSWORD: wordpress # Пароль root пользователя (главный админ базы)
+            MYSQL_DATABASE: gamestore # База данных создастся автоматически при запуске
+            MYSQL_USER: wordpress # Создаем обычного пользователя
+            MYSQL_PASSWORD: wordpress # Пароль для этого пользователя
+
+        ports:
+            - "3310:3306"
+              # Проброс портов:
+              # 3310 = порт на твоем компьютере (для HeidiSQL)
+              # 3306 = порт внутри контейнера (MySQL)
+
+        volumes:
+            - ./srv/database:/var/lib/mysql
+            # Сохраняет файлы базы на твоем компьютере
+            # чтобы данные не удалялись при остановке контейнера
+
+
+            # Контейнер WordPress
+    wordpress:
+        image: wordpress:latest # Используем последний образ WordPress
+        restart: always # Автоперезапуск
+
+        environment:
+            WORDPRESS_DB_HOST: mysql:3306
+            # mysql = имя сервиса базы данных (Docker сам находит)
+            # 3306 = внутренний порт MySQL (НЕ 3310!)
+
+            WORDPRESS_DB_USER: wordpress
+            # Пользователь базы данных
+
+            WORDPRESS_DB_PASSWORD: wordpress
+            # Пароль пользователя
+
+            WORDPRESS_DB_NAME: gamestore
+            # Имя базы данных
+
+        ports:
+            - "8000:80"
+            # 8000 = порт на твоем компьютере
+            # 80 = порт внутри контейнера WordPress
+            # Открывать сайт: http://localhost:8000
+
+        volumes:
+            - ./.srv/wordpress:/var/www/html
+            - ./.srv/custom.ini:/usr/local/etc/php/conf.d/custom.ini
+            # Сохраняет файлы WordPress на твоем компьютере
+
+        depends_on:
+            - mysql
+            # Говорит Docker запускать mysql перед wordpress
